@@ -20,6 +20,8 @@ public static class BattleTheme
     private static AudioStreamPlayer? _battlePlayer;
     private static AudioStreamPlayer? _fanfarePlayer;
     private static AudioStreamPlayer? _gameOverPlayer;
+    
+    private static bool _vanillaMusicStopped;
 
     private static float _battleVolumeDb;
     private static float _fanfareVolumeDb;
@@ -155,16 +157,17 @@ public static class BattleTheme
 
     public static void StopVanillaMusicOnly()
     {
-        var controller =
-            NRunMusicController.Instance;
+        if (_vanillaMusicStopped)
+            return;
+
+        var controller = NRunMusicController.Instance;
 
         if (controller == null)
             return;
 
-        var proxyField =
-            AccessTools.Field(
-                typeof(NRunMusicController),
-                "_proxy");
+        var proxyField = AccessTools.Field(
+            typeof(NRunMusicController),
+            "_proxy");
 
         if (proxyField == null)
             return;
@@ -172,47 +175,47 @@ public static class BattleTheme
         var proxy =
             proxyField.GetValue(controller) as Node;
 
-        proxy?.Call("stop_music");
+        if (proxy == null)
+            return;
+
+        proxy.Call("stop_music");
+
+        _vanillaMusicStopped = true;
     }
 
     public static void ResumeVanillaMusic()
     {
-        var controller =
-            NRunMusicController.Instance;
+        if (!_vanillaMusicStopped)
+            return;
+
+        _vanillaMusicStopped = false;
+
+        var controller = NRunMusicController.Instance;
 
         if (controller == null)
             return;
 
-        var proxyField =
-            AccessTools.Field(
-                typeof(NRunMusicController),
-                "_proxy");
+        var proxyField = AccessTools.Field(
+            typeof(NRunMusicController),
+            "_proxy");
 
-        var currentTrackField =
-            AccessTools.Field(
-                typeof(NRunMusicController),
-                "_currentTrack");
+        var currentTrackField = AccessTools.Field(
+            typeof(NRunMusicController),
+            "_currentTrack");
 
         if (proxyField == null ||
             currentTrackField == null)
-        {
             return;
-        }
 
         var proxy =
             proxyField.GetValue(controller) as Node;
 
         string? currentTrack =
-            currentTrackField.GetValue(controller)
-                as string;
-
-        proxy?.Call("stop_music");
+            currentTrackField.GetValue(controller) as string;
 
         if (proxy == null ||
             string.IsNullOrEmpty(currentTrack))
-        {
             return;
-        }
 
         proxy.Call(
             "update_music",
