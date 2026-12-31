@@ -24,8 +24,15 @@ public class Hellfire() : RydiaCard(2, CardType.Attack,
     {
         get
         {
-            if (Owner.HasPower<EidolonResonancePower>() || Owner.HasPower<EvokePower>())
+            if (IsCanonical)
+                return TargetType.AnyEnemy;
+
+            if (Owner.HasPower<EidolonResonancePower>() ||
+                Owner.HasPower<EvokePower>())
+            {
                 return TargetType.AllEnemies;
+            }
+
             return TargetType.AnyEnemy;
         }
     }
